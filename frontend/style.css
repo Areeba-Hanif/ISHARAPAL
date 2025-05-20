@@ -1,0 +1,266 @@
+ :root {
+      --primary: #1e88e5;
+      --hover: #005cb2;
+      --bg: #ffffff;
+      --text: #333;
+    }
+
+    [data-theme="dark"] {
+      --bg: #121212;
+      --text: #e0e0e0;
+      --primary: #90caf9;
+      --hover: #64b5f6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: background 0.3s, color 0.3s;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      padding: 20px 40px;
+      background: var(--bg);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 22px;
+      color: var(--primary);
+      font-weight: bold;
+    }
+
+    .logo i {
+      font-size: 26px;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      text-decoration: none;
+      font-weight: 500;
+      color: var(--primary);
+      transition: color 0.3s;
+    }
+
+    nav a:hover {
+      color: var(--hover);
+    }
+
+    .search-toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .search-toggle input {
+      padding: 6px 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    .search-toggle button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .search-toggle button:hover {
+      background: var(--hover);
+    }
+
+    section.hero,
+    .visual-banner,
+    .features,
+    .translate-section {
+      padding: 60px 40px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 40px;
+    }
+
+    .hero {
+      background: linear-gradient(120deg, #e0f7fa, #ffffff);
+    }
+
+    .hero-text,
+    .visual-banner .caption {
+      flex: 1;
+      min-width: 280px;
+    }
+
+    .hero img,
+    .visual-banner img {
+      width: 320px;
+      max-width: 100%;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .hero-text h2,
+    .visual-banner h3 {
+      font-size: 32px;
+      color: #0d47a1;
+      margin-bottom: 15px;
+    }
+
+    .hero-text p,
+    .visual-banner p {
+      font-size: 17px;
+      line-height: 1.6;
+      color: #444;
+    }
+
+    .features {
+      background: #ffffff;
+    }
+
+    .feature-box {
+      flex: 1 1 280px;
+      background: #f1faff;
+      padding: 30px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
+      transition: transform 0.3s;
+    }
+
+    .feature-box:hover {
+      transform: translateY(-6px);
+    }
+
+    .feature-box img {
+      width: 80px;
+      margin-bottom: 15px;
+    }
+
+    .feature-box h3 {
+      color: #1976d2;
+    }
+
+    .translate-section {
+      background: #e3f2fd;
+    }
+
+    .video-box,
+    .feedback-box {
+      flex: 1 1 45%;
+      background: #fff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    video {
+      width: 100%;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      background: #cfe8fc;
+    }
+
+    .translation-text {
+      background: #f8f9fa;
+      font-family: 'Noto Nastaliq Urdu', serif;
+      padding: 15px;
+      border-radius: 8px;
+      font-size: 20px;
+      color: #000;
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 15px;
+    }
+
+    .controls button {
+      padding: 10px 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      color: white;
+      background: #1e88e5;
+    }
+
+    .controls button:hover {
+      background: #1565c0;
+    }
+
+    .feedback-box input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 15px;
+      font-size: 15px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    .feedback-box button {
+      padding: 12px 20px;
+      background: #ffb300;
+      border: none;
+      border-radius: 6px;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .feedback-box button:hover {
+      background: #ff8f00;
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px;
+      background: #eeeeee;
+      color: #555;
+      font-size: 14px;
+    }
+
+
+    
+    @media (max-width: 768px) {
+      section.hero,
+      .visual-banner,
+      .translate-section,
+      header {
+        flex-direction: column;
+        text-align: center;
+        gap: 15px;
+      }
+
+      .search-toggle {
+        flex-direction: column;
+      }
+    }
