@@ -3,96 +3,118 @@ import cv2
 import numpy as np
 import mediapipe as mp
 
+# Input (dataset of videos+images) and output (features)
 DATA_DIR = r"C:\Users\student\Desktop\IsharaPal\backend\data\Pakistan Sign Language Urdu Alphabets"
 OUTPUT_DIR = r"C:\Users\student\Desktop\IsharaPal\backend\data\features"
 
+# Create output directory if not exists
+os.makedirs(OUTPUT_DIR, exist_ok=True)
+
+# Mediapipe Hands
 mp_hands = mp.solutions.hands
-hands = mp_hands.Hands(static_image_mode=False, max_num_hands=2)
+hands = mp_hands.Hands(
+    static_image_mode=False,
+    max_num_hands=2,
+    min_detection_confidence=0.5,
+    min_tracking_confidence=0.5
+)
 
-# Video and image extensions you expect
-video_extensions = [".mp4", ".avi", ".mov"]
-image_extensions = [".jpg", ".jpeg", ".png", ".bmp"]
+# Drawing utils (optional, for debug)
+mp_drawing = mp.solutions.drawing_utils
 
-def extract_keypoints(image):
-    image_rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
-    result = hands.process(image_rgb)
+
+def extract_keypoints(results):
+    """Extract 126 keypoints (2 hands × 21 landmarks × 3 coords).
+       Pads with zeros if hand(s) missing.
+    """
+    if not results.multi_hand_landmarks:
+        return np.zeros(126)
+
     keypoints = []
+    for hand_landmarks in results.multi_hand_landmarks:
+        for lm in hand_landmarks.landmark:
+            keypoints.extend([lm.x, lm.y, lm.z])
 
-    if result.multi_hand_landmarks:
-        for hand_landmarks in result.multi_hand_landmarks:
-            for lm in hand_landmarks.landmark:
-                keypoints.extend([lm.x, lm.y, lm.z])
-        # If only one hand detected, pad the second hand keypoints
-        if len(result.multi_hand_landmarks) == 1:
-            keypoints.extend([0] * 63)
-    else:
-        keypoints = [0] * 126  # No hands detected
+    # If only one hand detected → pad 63 zeros
+    if len(results.multi_hand_landmarks) == 1:
+        keypoints.extend([0.0] * 63)
 
-    return keypoints
+    # Ensure exactly 126
+    return np.array(keypoints[:126])
 
-sample_count = 0
 
-labels = [d for d in os.listdir(DATA_DIR) if os.path.isdir(os.path.join(DATA_DIR, d))]
-print(f"Labels found: {labels}")
+def process_video(video_path, seq_length=30):
+    """Process a video into a sequence of keypoints."""
+    cap = cv2.VideoCapture(video_path)
+    frames = []
+    success, frame = cap.read()
+    while success:
+        frame_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+        results = hands.process(frame_rgb)
+        keypoints = extract_keypoints(results)
+        frames.append(keypoints)
+        success, frame = cap.read()
+    cap.release()
 
-for label in labels:
-    label_path = os.path.join(DATA_DIR, label)
-    all_files = os.listdir(label_path)
-    print(f"\n🔍 Processing label: {label} ({len(all_files)} files)")
+    if len(frames) < seq_length:
+        return None  # Skip too short videos
 
-    output_label_dir = os.path.join(OUTPUT_DIR, label)
-    os.makedirs(output_label_dir, exist_ok=True)
+    # Trim or pad to seq_length
+    frames = frames[:seq_length]
+    return np.array(frames)
 
-    for filename in all_files:
-        file_path = os.path.join(label_path, filename)
-        ext = os.path.splitext(filename)[1].lower()
 
-        keypoints_seq = []
+def process_image(image_path, seq_length=30):
+    """Process an image → replicate keypoints seq_length times."""
+    img = cv2.imread(image_path)
+    if img is None:
+        return None
 
-        # Process video files
-        if ext in video_extensions:
-            cap = cv2.VideoCapture(file_path)
-            if not cap.isOpened():
-                print(f"⚠️ Warning: Cannot open video file {file_path}, attempting as image.")
+    img_rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+    results = hands.process(img_rgb)
+    keypoints = extract_keypoints(results)
 
-            else:
-                while True:
-                    ret, frame = cap.read()
-                    if not ret:
-                        break
-                    keypoints = extract_keypoints(frame)
-                    keypoints_seq.append(keypoints)
-                cap.release()
+    # Repeat same keypoints for seq_length frames
+    return np.array([keypoints] * seq_length)
 
-            # If video failed to open or no frames extracted, try image fallback below
 
-        # Process image files
-        if ext in image_extensions or (ext in video_extensions and len(keypoints_seq) == 0):
-            # Read as image
-            img = cv2.imread(file_path)
-            if img is None:
-                print(f"⚠️ Warning: Cannot read file as image: {file_path}")
-                # Pad with zeros as fallback for one frame
-                keypoints_seq = [[0]*126]
-            else:
-                keypoints = extract_keypoints(img)
-                keypoints_seq = [keypoints]
+def main():
+    total_saved = 0
+    labels = os.listdir(DATA_DIR)
+    print("Labels found:", labels)
 
-        # For files with other extensions or if no keypoints yet, attempt image read
-        if len(keypoints_seq) == 0:
-            img = cv2.imread(file_path)
-            if img is not None:
-                keypoints = extract_keypoints(img)
-                keypoints_seq = [keypoints]
-            else:
-                print(f"⚠️ Warning: Unknown file type or unreadable file {file_path}, padding zeros.")
-                keypoints_seq = [[0]*126]
+    for label in labels:
+        label_dir = os.path.join(DATA_DIR, label)
+        if not os.path.isdir(label_dir):
+            continue
 
-        # Save features
-        sequence = np.array(keypoints_seq)
-        output_file = os.path.join(output_label_dir, f"sample_{sample_count}.npy")
-        np.save(output_file, sequence)
-        print(f"✅ Saved: {output_file} (length: {len(keypoints_seq)} frames)")
-        sample_count += 1
+        print(f"\n🔍 Processing label: {label}")
+        out_label_dir = os.path.join(OUTPUT_DIR, label)
+        os.makedirs(out_label_dir, exist_ok=True)
 
-print(f"\n✅ Extraction complete. Total valid sequences saved: {sample_count}")
+        for idx, file in enumerate(os.listdir(label_dir)):
+            file_path = os.path.join(label_dir, file)
+            sequence = None
+
+            # Handle videos
+            if file.lower().endswith((".mp4", ".avi", ".mov", ".mkv")):
+                sequence = process_video(file_path, seq_length=30)
+
+            # Handle images
+            elif file.lower().endswith((".jpg", ".jpeg", ".png", ".bmp")):
+                sequence = process_image(file_path, seq_length=30)
+
+            if sequence is None:
+                print(f"⏩ Skipped (invalid or too short): {file}")
+                continue
+
+            out_path = os.path.join(out_label_dir, f"sample_{idx}.npy")
+            np.save(out_path, sequence)
+            print(f"✅ Saved: {out_path} (shape: {sequence.shape})")
+            total_saved += 1
+
+    print(f"\n✅ Extraction complete. Total valid sequences saved: {total_saved}")
+
+
+if __name__ == "__main__":
+    main()
