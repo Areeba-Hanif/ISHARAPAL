@@ -1,3 +1,12 @@
+# Custom project directories to ignore
+
+backend/data/
+backend/models/
+.venv/
+venv/
+
+
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
